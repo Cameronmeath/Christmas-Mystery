@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Christmas Mystery</title>
+<style>
+  body {
+    margin: 0;
+    padding: 30px 18px;
+    background: #17251f;
+    color: #f5ead5;
+    font-family: Georgia, serif;
+    text-align: center;
+  }
+  main {
+    max-width: 480px;
+    margin: 35px auto;
+    padding: 28px 22px;
+    background: #26382f;
+    border: 1px solid #b99a62;
+    border-radius: 12px;
+  }
+  h1 { color: #e5c68e; }
+  .subtitle { color: #c9c0ad; font-style: italic; }
+  button {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 15px;
+    background: #e5c68e;
+    color: #17251f;
+    border: none;
+    border-radius: 7px;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover { background: #f4ddb0; }
+  #response {
+    margin-top: 24px;
+    padding: 18px;
+    background: #17251f;
+    border-radius: 8px;
+    line-height: 1.6;
+    display: none;
+  }
+  #back {
+    background: transparent;
+    color: #e5c68e;
+    border: 1px solid #b99a62;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="subtitle">A Christmas Mystery</p>
+  <h1 id="name">A Stranger Awaits...</h1>
+  <p id="intro">Someone has a message for you.</p>
+
+  <div id="questions"></div>
+  <div id="response"></div>
+  <button id="back" onclick="resetPage()">Ask another question</button>
+</main>
+
+<script>
+const characters = {
+  butler: {
+    name: "The Butler",
+    intro: "You have questions. I may have answers. Choose carefully.",
+    questions: [
+      {
+        question: "What do you know about tonight?",
+        answer: "I know more than I am permitted to say. Some things are best left undisturbed."
+      },
+      {
+        question: "Have you seen anything suspicious?",
+        answer: "I did hear something rather unusual earlier. But I wouldn't dream of gossiping."
+      },
+      {
+        question: "Can I trust you?",
+        answer: "My loyalty is unquestionable. Whether that makes me trustworthy is another matter."
+      }
+    ]
+  },
+
+  maid: {
+    name: "The Maid",
+    intro: "Oh! I wasn't expecting a visitor. What would you like to know?",
+    questions: [
+      {
+        question: "What happened here?",
+        answer: "I'm afraid I can't tell you everything. Not yet, anyway."
+      },
+      {
+        question: "Who was here earlier?",
+        answer: "Quite a few people. Some of them were acting very strangely."
+      },
+      {
+        question: "Do you know a secret?",
+        answer: "Perhaps. But secrets have a way of getting people into trouble."
+      }
+    ]
+  },
+
+  chief: {
+    name: "The Chief",
+    intro: "Make it quick. I have important matters to attend to.",
+    questions: [
+      {
+        question: "What's going on?",
+        answer: "That's exactly what I'm trying to figure out. Something isn't right."
+      },
+      {
+        question: "Who do you suspect?",
+        answer: "I have my suspicions, but I need more evidence."
+      },
+      {
+        question: "What should I do?",
+        answer: "Keep your eyes open. And don't trust everyone you meet."
+      }
+    ]
+  }
+};
+
+const params = new URLSearchParams(window.location.search);
+const character = characters[params.get("character")];
+
+if (character) {
+  document.getElementById("name").textContent = character.name;
+  document.getElementById("intro").textContent = character.intro;
+
+  const container = document.getElementById("questions");
+
+  character.questions.forEach((item) => {
+    const button = document.createElement("button");
+    button.textContent = item.question;
+    button.onclick = () => showResponse(item.answer);
+    container.appendChild(button);
+  });
+} else {
+  document.getElementById("name").textContent = "Unknown Visitor";
+  document.getElementById("intro").textContent =
+    "This character's identity could not be found.";
+}
+
+function showResponse(answer) {
+  document.getElementById("questions").style.display = "none";
+  document.getElementById("response").textContent = answer;
+  document.getElementById("response").style.display = "block";
+  document.getElementById("back").style.display = "block";
+}
+
+function resetPage() {
+  document.getElementById("questions").style.display = "block";
+  document.getElementById("response").style.display = "none";
+  document.getElementById("back").style.display = "none";
+}
+</script>
+</body>
+</html>
