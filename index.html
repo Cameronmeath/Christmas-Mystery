@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,731 +5,258 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A Christmas Mystery</title>
 <style>
-
 * { box-sizing: border-box; }
-
 body {
-  margin: 0;
-  padding: 24px;
-  min-height: 100vh;
-  background: #151e19;
-  color: #f4eee2;
-  font-family: Georgia, serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  margin: 0; padding: 24px; min-height: 100vh;
+  background: #151e19; color: #f4eee2; font-family: Georgia, serif;
+  display: flex; justify-content: center; align-items: center;
 }
-
 #panel {
-  width: 100%;
-  max-width: 520px;
-  padding: 28px;
-  background: #293a32;
-  border: 1px solid #a58a54;
-  border-radius: 12px;
+  width: 100%; max-width: 520px; padding: 28px;
+  background: #293a32; border: 1px solid #a58a54; border-radius: 12px;
   box-shadow: 0 12px 35px #0008;
 }
-
-h1 {
-  margin: 0 0 18px;
-  color: #e7c98c;
-  font-size: 27px;
-  text-align: center;
-}
-
-#character-name {
-  margin: 0;
-  color: #e7c98c;
-  font-size: 19px;
-}
-
-.character-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 22px;
-}
-
+h1 { margin: 0 0 18px; color: #e7c98c; font-size: 27px; text-align: center; }
+.character-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+#character-name { margin: 0; color: #e7c98c; font-size: 19px; }
 .portrait {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-  border: 2px solid #c4a66b;
-  border-radius: 50%;
-  background: #e7d6b2;
-  overflow: hidden;
+  width: 64px; height: 64px; flex-shrink: 0;
+  border: 2px solid #c4a66b; border-radius: 50%;
+  background: #e7d6b2; overflow: hidden;
 }
-
-.portrait svg {
-  width: 100%;
-  height: 100%;
-}
-
+.portrait svg { width: 100%; height: 100%; }
 #message {
-  padding: 18px;
-  margin-bottom: 20px;
-  background: #1d2b25;
-  border: 1px solid #52685a;
-  border-radius: 10px;
-  line-height: 1.6;
-  white-space: pre-wrap;
+  padding: 18px; margin-bottom: 20px; background: #1d2b25;
+  border: 1px solid #52685a; border-radius: 10px;
+  line-height: 1.6; white-space: pre-wrap;
 }
-
-#message.question {
-  background: #51452e;
-  border-color: #c4a66b;
-  color: #ffe6a8;
+#message .question {
+  padding: 14px; border-radius: 8px; background: #51452e;
+  border: 1px solid #c4a66b; color: #ffe6a8;
 }
-
-#message.answer {
-  background: #1d2b25;
-  border-color: #52685a;
-  color: #f4eee2;
+#message .answer {
+  margin-top: 10px; padding: 14px; border-radius: 8px;
+  background: #1d2b25; border: 1px solid #52685a; color: #f4eee2;
 }
-
-#choices {
-  display: grid;
-  gap: 10px;
-}
-
+#choices { display: grid; gap: 10px; }
 button {
-  width: 100%;
-  padding: 13px 15px;
-  border: 1px solid #9caa91;
-  border-radius: 7px;
-  background: #e9dfc9;
-  color: #25342c;
-  font-family: Georgia, serif;
-  font-size: 16px;
-  text-align: left;
-  cursor: pointer;
+  width: 100%; padding: 13px 15px; border: 1px solid #9caa91;
+  border-radius: 7px; background: #e9dfc9; color: #25342c;
+  font-family: Georgia, serif; font-size: 16px; text-align: left; cursor: pointer;
 }
-
-button:hover {
-  background: #f6edda;
-}
-
-#ending {
-  margin-top: 18px;
-  color: #e7c98c;
-  font-style: italic;
-}
-
+button:hover { background: #f6edda; }
+#ending { margin-top: 18px; color: #e7c98c; font-style: italic; }
 #restart {
-  margin-top: 18px;
-  background: transparent;
-  color: #e7c98c;
-  border-color: #65796a;
-  text-align: center;
+  margin-top: 18px; background: transparent; color: #e7c98c;
+  border-color: #65796a; text-align: center;
 }
-
+#error { color: #ffe6a8; text-align: center; }
 </style>
 </head>
 <body>
-
 <div id="panel">
   <h1>A Christmas Mystery</h1>
-<div class="character-header">
-  <div class="portrait" id="portrait"></div>
-  <div id="character-name">Unknown Visitor</div>
-</div>
+  <div class="character-header">
+    <div class="portrait" id="portrait"></div>
+    <div id="character-name">Unknown Visitor</div>
+  </div>
   <div id="message">This character's identity could not be found.</div>
   <div id="choices"></div>
   <div id="ending"></div>
 </div>
-
 <script>
- 
+"use strict";
+
 const portraits = {
-  "tiny-jim": `
-    <svg viewBox="0 0 100 100">
-      <path fill="#18231f" d="M18 100 Q18 72 38 68 L38 58 Q25 48 29 28 Q32 8 51 9 Q73 8 75 30 Q79 49 62 59 L63 69 Q86 74 87 100Z"/>
-      <path fill="#e7d6b2" d="M39 52 Q50 65 64 52 L63 68 Q51 78 39 67Z"/>
-      <path fill="#18231f" d="M27 35 Q25 10 50 8 Q77 7 76 35 L68 25 Q51 31 34 23Z"/>
-    </svg>`,
-  "tiny-bill": `
-    <svg viewBox="0 0 100 100">
-      <path fill="#18231f" d="M10 100 Q9 72 31 68 L32 58 Q20 44 25 27 Q30 8 52 10 Q76 11 76 34 Q77 53 65 61 L68 70 Q92 77 93 100Z"/>
-      <path fill="#e7d6b2" d="M35 53 Q49 67 65 54 L66 69 Q49 79 34 67Z"/>
-      <path fill="#18231f" d="M25 34 Q20 12 47 9 Q72 5 78 30 Q65 22 51 24 Q37 27 25 34Z"/>
-      <path stroke="#e7d6b2" stroke-width="3" d="M18 65 L12 59"/>
-    </svg>`,
-  "librarian": `
-    <svg viewBox="0 0 100 100">
-      <path fill="#18231f" d="M13 100 Q14 73 34 69 L35 59 Q19 47 23 29 Q27 8 50 9 Q75 9 78 31 Q82 48 66 60 L67 70 Q88 77 89 100Z"/>
-      <path fill="#e7d6b2" d="M38 52 Q50 64 64 52 L64 69 Q51 78 37 68Z"/>
-      <path fill="#18231f" d="M19 52 Q13 15 45 8 Q76 3 82 38 L78 70 L68 78 L67 43 Q51 31 31 42 L29 78 L18 69Z"/>
-    </svg>`,
-  "mortician": `
-    <svg viewBox="0 0 100 100">
-      <path fill="#18231f" d="M18 100 Q19 73 39 69 L39 59 Q24 47 28 29 Q31 9 51 9 Q73 9 75 31 Q78 49 63 60 L64 70 Q84 75 85 100Z"/>
-      <path fill="#e7d6b2" d="M40 52 Q51 64 64 52 L64 69 Q52 78 39 68Z"/>
-      <path fill="#18231f" d="M27 32 Q25 9 51 8 Q77 9 77 33 L69 25 L34 25Z"/>
-      <path stroke="#e7d6b2" stroke-width="3" fill="none" d="M44 38 L48 38 M56 38 L60 38 M48 57 L56 57"/>
-      <path fill="#e7d6b2" d="M47 72 L53 72 L50 83Z"/>
-    </svg>`,
-  "tiny-viktor": `
-    <svg viewBox="0 0 100 100">
-      <path fill="#18231f" d="M21 100 Q22 75 39 69 L39 58 Q27 46 29 28 Q32 8 51 8 Q71 8 73 29 Q76 49 62 60 L63 69 Q80 75 81 100Z"/>
-      <path fill="#e7d6b2" d="M40 51 Q51 62 62 51 L62 68 Q51 77 40 67Z"/>
-      <path fill="#18231f" d="M28 32 Q27 9 50 8 Q74 7 75 32 L67 24 Q49 29 33 24Z"/>
-      <path fill="#18231f" d="M39 48 L50 55 L62 47 L58 61 L50 65 L42 60Z"/>
-    </svg>`
+  "tiny-jim": `<svg viewBox="0 0 100 100"><path fill="#18231f" d="M18 100 Q18 72 38 68 L38 58 Q25 48 29 28 Q32 8 51 9 Q73 8 75 30 Q79 49 62 59 L63 69 Q86 74 87 100Z"/><path fill="#e7d6b2" d="M39 52 Q50 65 64 52 L63 68 Q51 78 39 67Z"/><path fill="#18231f" d="M27 35 Q25 10 50 8 Q77 7 76 35 L68 25 Q51 31 34 23Z"/></svg>`,
+  "tiny-bill": `<svg viewBox="0 0 100 100"><path fill="#18231f" d="M10 100 Q9 72 31 68 L32 58 Q20 44 25 27 Q30 8 52 10 Q76 11 76 34 Q77 53 65 61 L68 70 Q92 77 93 100Z"/><path fill="#e7d6b2" d="M35 53 Q49 67 65 54 L66 69 Q49 79 34 67Z"/><path fill="#18231f" d="M25 34 Q20 12 47 9 Q72 5 78 30 Q65 22 51 24 Q37 27 25 34Z"/><path stroke="#e7d6b2" stroke-width="3" d="M18 65 L12 59"/></svg>`,
+  "librarian": `<svg viewBox="0 0 100 100"><path fill="#18231f" d="M13 100 Q14 73 34 69 L35 59 Q19 47 23 29 Q27 8 50 9 Q75 9 78 31 Q82 48 66 60 L67 70 Q88 77 89 100Z"/><path fill="#e7d6b2" d="M38 52 Q50 64 64 52 L64 69 Q51 78 37 68Z"/><path fill="#18231f" d="M19 52 Q13 15 45 8 Q76 3 82 38 L78 70 L68 78 L67 43 Q51 31 31 42 L29 78 L18 69Z"/></svg>`,
+  "mortician": `<svg viewBox="0 0 100 100"><path fill="#18231f" d="M18 100 Q19 73 39 69 L39 59 Q24 47 28 29 Q31 9 51 9 Q73 9 75 31 Q78 49 63 60 L64 70 Q84 75 85 100Z"/><path fill="#e7d6b2" d="M40 52 Q51 64 64 52 L64 69 Q52 78 39 68Z"/><path fill="#18231f" d="M27 32 Q25 9 51 8 Q77 9 77 33 L69 25 L34 25Z"/><path stroke="#e7d6b2" stroke-width="3" fill="none" d="M44 38 L48 38 M56 38 L60 38 M48 57 L56 57"/><path fill="#e7d6b2" d="M47 72 L53 72 L50 83Z"/></svg>`,
+  "tiny-viktor": `<svg viewBox="0 0 100 100"><path fill="#18231f" d="M21 100 Q22 75 39 69 L39 58 Q27 46 29 28 Q32 8 51 8 Q71 8 73 29 Q76 49 62 60 L63 69 Q80 75 81 100Z"/><path fill="#e7d6b2" d="M40 51 Q51 62 62 51 L62 68 Q51 77 40 67Z"/><path fill="#18231f" d="M28 32 Q27 9 50 8 Q74 7 75 32 L67 24 Q49 29 33 24Z"/><path fill="#18231f" d="M39 48 L50 55 L62 47 L58 61 L50 65 L42 60Z"/></svg>`
 };
 
 const characters = {
   "tiny-bill": {
-    name: "Tiny Bill",
-    opening: "..ughh...wwwwudafukduyoowan..?",
-    start: "start",
+    name: "Tiny Bill", opening: "..ughh...wwwwudafukduyoowan..?", start: "start",
     nodes: {
-      start: {
-        choices: [
-          {
-            q: "Are you okay?",
-            a: "mmm...wuddayoocare...",
-            next: "followup"
-          },
-          {
-            q: "Been drinking much?",
-            a: "ughgh.... Shuddup..go'way..",
-            next: "followup"
-          }
-        ]
-      },
-      followup: {
-        choices: [
-          {
-            q: "When did you last see Tiny Susan?",
-            a: "..mmmm....",
-            next: "asleep"
-          },
-          {
-            q: "Why haven't you been back to work?",
-            a: "uhhghg..mm..",
-            next: "asleep"
-          }
-        ]
-      },
-      asleep: {
-        choices: [
-          {
-            q: "Please, can you tell me anything about the last time you saw Tiny Susan?",
-            a: "mmm.. bed...zzzzzzzzzzzzzz",
-            next: null
-          }
-        ],
-        ending: "Tiny Bill has fallen asleep"
-      }
+      start: { choices: [
+        { q: "Are you okay?", a: "mmm...wuddayoocare...", next: "followup" },
+        { q: "Been drinking much?", a: "ughgh.... Shuddup..go'way..", next: "followup" }
+      ]},
+      followup: { choices: [
+        { q: "When did you last see Tiny Susan?", a: "..mmmm....", next: "asleep" },
+        { q: "Why haven't you been back to work?", a: "uhhghg..mm..", next: "asleep" }
+      ]},
+      asleep: { choices: [
+        { q: "Please, can you tell me anything about the last time you saw Tiny Susan?", a: "mmm.. bed...zzzzzzzzzzzzzz", next: null }
+      ], ending: "Tiny Bill has fallen asleep" }
     }
   },
-
   "tiny-jim": {
-    name: "Tiny Jim",
-    opening: "Hi!",
-    start: "start",
+    name: "Tiny Jim", opening: "Hi!", start: "start",
     nodes: {
-      start: {
-        choices: [
-          {
-            q: "Hi, how can I help?",
-            a: "The last person to see her alive was her boss down at the water station, Tiny Bill. He stopped coming into work and no one has seen him since the incident. He lives on the very top floor of Dinky Heights. Maybe you could see if he's okay, and see if he knows anything?",
-            next: "bill-lead"
-          },
-          {
-            q: "Hey, what's our first lead?",
-            a: "The last person to see her alive was her boss down at the water station, Tiny Bill. He stopped coming into work and no one has seen him since the incident. He lives on the very top floor of Dinky Heights. Maybe you could see if he's okay, and see if he knows anything?",
-            next: "bill-lead"
-          }
-        ]
-      },
-      "bill-lead": {
-        choices: [
-          {
-            q: "Okay, I'll check in and report back.",
-            a: "Thanks! Let me know if you find anything!",
-            next: "bill-return"
-          }
-        ]
-      },
-      "bill-return": {
-        choices: [
-          {
-            q: "I found something interesting in Bill's apartment.",
-            a: "Oh? What is it?",
-            next: "bill-clues"
-          }
-        ]
-      },
-      "bill-clues": {
-        choices: [
-          {
-            q: "A small card with the number \"301\".",
-            a: "Oh my, sounds like a hotel number. But what hotel? Difficult to say. I know- Why don't you go to the morgue and look through Tiny Susan's purse. I couldn't bear to bring myself to collect her things.",
-            next: "morgue-directions"
-          },
-          {
-            q: "A bunch of beer bottles on the ground.",
-            a: "Oh, poor Tiny Bill. I do hope he's okay. Anything else?",
-            next: "bill-clues"
-          },
-          {
-            q: "The missing JFK files.",
-            a: "Oh, ok... Anything about my wife?",
-            next: "bill-clues"
-          },
-          {
-            q: "Nothing.",
-            a: "Are you sure?",
-            next: "bill-clues"
-          }
-        ]
-      },
-      "morgue-directions": {
-        choices: [
-          {
-            q: "Sure, where's the morgue?",
-            a: "It's a bit far. I'm not great with directions but I know there used to be a bar right next to it called the Wrench n' Screw. Are you familiar?",
-            next: "morgue-return"
-          }
-        ]
-      },
-      "morgue-return": {
-        choices: [
-          {
-            q: "No, but I can find it.",
-            a: "Great. Look around for clues and see if you can find anything that relates to the room number. Then come back and tell me what you found.",
-            next: "morgue-found"
-          }
-        ]
-      },
-      "morgue-found": {
-        choices: [
-          {
-            q: "I found something in the morgue",
-            a: "What did you find?",
-            next: "photos-question"
-          }
-        ]
-      },
-      "photos-question": {
-        choices: [
-          {
-            q: "Are you sure you want to know?",
-            a: "Please, just tell me. I need to know what happened to my wife.",
-            next: "photos-found"
-          }
-        ]
-      },
-      "photos-found": {
-        choices: [
-          {
-            q: "I found these photos in Tiny Susan's purse.",
-            a: "Oh my.... Oh my God...",
-            next: "photos-reaction"
-          }
-        ]
-      },
-      "photos-reaction": {
-        choices: [
-          {
-            q: "I'm sorry.",
-            a: "I can't believe she was cheating on me... with Tiny Bill of all people!!",
-            next: "hotel-question"
-          }
-        ]
-      },
-      "hotel-question": {
-        choices: [
-          {
-            q: "...I'm sorry. Do you have any idea where these photos might have been taken?",
-            a: "I... ok, Tiny Jim, get a grip. I think... Wait! I know this place! Paradise Island Hotel! It must be.",
-            next: "hotel-location"
-          }
-        ]
-      },
-      "hotel-location": {
-        choices: [
-          {
-            q: "Where is that?",
-            a: "It's on Paradise Island, of course. You should go, see if you can find any clues. Check out room 301.",
-            next: "hotel-return"
-          }
-        ]
-      },
-      "hotel-return": {
-        choices: [
-          {
-            q: "I found another clue.",
-            a: "What did you find?",
-            next: "kill-instructions"
-          }
-        ]
-      },
-      "kill-instructions": {
-        choices: [
-          {
-            q: "Kill instructions.",
-            a: "I knew it!! This goes deeper than the police thought!!",
-            next: "tmlk-question"
-          }
-        ]
-      },
-      "tmlk-question": {
-        choices: [
-          {
-            q: "Do you know what TMLK means?",
-            a: "Oh, I know exactly where that is- the Tiny Martin Luther King library. It's in uptown.",
-            next: "library-trip"
-          }
-        ]
-      },
-      "library-trip": {
-        choices: [
-          {
-            q: "Great, I'll go look for more clues.",
-            a: "Please do! Come back if you find anything.",
-            next: "library-return"
-          }
-        ]
-      },
-      "library-return": {
-        choices: [
-          {
-            q: "I found something in the library",
-            a: "Oh?",
-            next: "cipher-clue"
-          }
-        ]
-      },
-      "cipher-clue": {
-        choices: [
-          {
-            q: "Some books with letters on the back.",
-            a: "It's a cipher! This might be the key to everything! See if you can translate the letter using the clue you just found.",
-            next: "cipher-solved"
-          }
-        ]
-      },
-      "cipher-solved": {
-        choices: [
-          {
-            q: "Okay, I solved it.",
-            a: "And?",
-            next: "killer-identity"
-          }
-        ]
-      },
-      "killer-identity": {
-        choices: [
-          {
-            q: "The killer is someone named Tiny Viktor. He did it on behalf of \"Big T.\"",
-            a: "Big T? Oh my god! It's Tiny \"Big\" Tony!! He runs the entire water company that Susan worked for!",
-            next: "motive"
-          }
-        ]
-      },
-      "motive": {
-        choices: [
-          {
-            q: "Why'd he kill her?",
-            a: "She must have found out he was doing something illegal. Everyone knows he's as corrupt as can be, but now we nearly have the proof! You just need to find tiny Viktor, and really squeeze him for a confession!",
-            next: "viktor-location"
-          }
-        ]
-      },
-      "viktor-location": {
-        choices: [
-          {
-            q: "Where can I find Tiny Viktor?",
-            a: "Tiny Viktor lives for chocolate chips. With any luck, he's spending the money Tony paid him for a full chocolate chip experience right now! Quick, go find him!",
-            next: "viktor-return"
-          }
-        ]
-      },
-      "viktor-return": {
-        choices: [
-          {
-            q: "I'm back.",
-            a: "And?",
-            next: "confession"
-          }
-        ]
-      },
-      "confession": {
-        choices: [
-          {
-            q: "Tiny Viktor gave up Tiny \"Big\" Tony. Pretty easily, actually.",
-            a: "YES! I can't tell you how relieved I am. Thanks to you, my wife's killer has been brought to justice. I still may need to pay Tiny Bill a visit, give him a piece of my mind....",
-            next: "reward"
-          }
-        ]
-      },
-      "reward": {
-        choices: [
-          {
-            q: "What will you do now?",
-            a: "Probably see a tiny therapist. Oh! I almost forgot! Your reward! I've placed it uptown, in the leftmost district, underneath that massive bed you big people sleep in. Thanks again, you're a true hero!",
-            next: null
-          }
-        ]
-      }
+      start: { choices: [
+        { q: "Hi, how can I help?", a: "The last person to see her alive was her boss down at the water station, Tiny Bill. He stopped coming into work and no one has seen him since the incident. He lives on the very top floor of Dinky Heights. Maybe you could see if he's okay, and see if he knows anything?", next: "bill-lead" },
+        { q: "Hey, what's our first lead?", a: "The last person to see her alive was her boss down at the water station, Tiny Bill. He stopped coming into work and no one has seen him since the incident. He lives on the very top floor of Dinky Heights. Maybe you could see if he's okay, and see if he knows anything?", next: "bill-lead" }
+      ]},
+      "bill-lead": { choices: [
+        { q: "Okay, I'll check in and report back.", a: "Thanks! Let me know if you find anything!", next: "bill-return" }
+      ]},
+      "bill-return": { choices: [
+        { q: "I found something interesting in Bill's apartment.", a: "Oh? What is it?", next: "bill-clues" }
+      ]},
+      "bill-clues": { choices: [
+        { q: "A small card with the number \"301\".", a: "Oh my, sounds like a hotel number. But what hotel? Difficult to say. I know- Why don't you go to the morgue and look through Tiny Susan's purse. I couldn't bear to bring myself to collect her things.", next: "morgue-directions" },
+        { q: "A bunch of beer bottles on the ground.", a: "Oh, poor Tiny Bill. I do hope he's okay. Anything else?", next: "bill-clues" },
+        { q: "The missing JFK files.", a: "Oh, ok... Anything about my wife?", next: "bill-clues" },
+        { q: "Nothing.", a: "Are you sure?", next: "bill-clues" }
+      ]},
+      "morgue-directions": { choices: [
+        { q: "Sure, where's the morgue?", a: "It's a bit far. I'm not great with directions but I know there used to be a bar right next to it called the Wrench n' Screw. Are you familiar?", next: "morgue-return" }
+      ]},
+      "morgue-return": { choices: [
+        { q: "No, but I can find it.", a: "Great. Look around for clues and see if you can find anything that relates to the room number. Then come back and tell me what you found.", next: "morgue-found" }
+      ]},
+      "morgue-found": { choices: [
+        { q: "I found something in the morgue", a: "What did you find?", next: "photos-question" }
+      ]},
+      "photos-question": { choices: [
+        { q: "Are you sure you want to know?", a: "Please, just tell me. I need to know what happened to my wife.", next: "photos-found" }
+      ]},
+      "photos-found": { choices: [
+        { q: "I found these photos in Tiny Susan's purse.", a: "Oh my.... Oh my God...", next: "photos-reaction" }
+      ]},
+      "photos-reaction": { choices: [
+        { q: "I'm sorry.", a: "I can't believe she was cheating on me... with Tiny Bill of all people!!", next: "hotel-question" }
+      ]},
+      "hotel-question": { choices: [
+        { q: "...I'm sorry. Do you have any idea where these photos might have been taken?", a: "I... ok, Tiny Jim, get a grip. I think... Wait! I know this place! Paradise Island Hotel! It must be.", next: "hotel-location" }
+      ]},
+      "hotel-location": { choices: [
+        { q: "Where is that?", a: "It's on Paradise Island, of course. You should go, see if you can find any clues. Check out room 301.", next: "hotel-return" }
+      ]},
+      "hotel-return": { choices: [
+        { q: "I found another clue.", a: "What did you find?", next: "kill-instructions" }
+      ]},
+      "kill-instructions": { choices: [
+        { q: "Kill instructions.", a: "I knew it!! This goes deeper than the police thought!!", next: "tmlk-question" }
+      ]},
+      "tmlk-question": { choices: [
+        { q: "Do you know what TMLK means?", a: "Oh, I know exactly where that is- the Tiny Martin Luther King library. It's in uptown.", next: "library-trip" }
+      ]},
+      "library-trip": { choices: [
+        { q: "Great, I'll go look for more clues.", a: "Please do! Come back if you find anything.", next: "library-return" }
+      ]},
+      "library-return": { choices: [
+        { q: "I found something in the library", a: "Oh?", next: "cipher-clue" }
+      ]},
+      "cipher-clue": { choices: [
+        { q: "Some books with letters on the back.", a: "It's a cipher! This might be the key to everything! See if you can translate the letter using the clue you just found.", next: "cipher-solved" }
+      ]},
+      "cipher-solved": { choices: [
+        { q: "Okay, I solved it.", a: "And?", next: "killer-identity" }
+      ]},
+      "killer-identity": { choices: [
+        { q: "The killer is someone named Tiny Viktor. He did it on behalf of \"Big T.\"", a: "Big T? Oh my god! It's Tiny \"Big\" Tony!! He runs the entire water company that Susan worked for!", next: "motive" }
+      ]},
+      "motive": { choices: [
+        { q: "Why'd he kill her?", a: "She must have found out he was doing something illegal. Everyone knows he's as corrupt as can be, but now we nearly have the proof! You just need to find tiny Viktor, and really squeeze him for a confession!", next: "viktor-location" }
+      ]},
+      "viktor-location": { choices: [
+        { q: "Where can I find Tiny Viktor?", a: "Tiny Viktor lives for chocolate chips. With any luck, he's spending the money Tony paid him for a full chocolate chip experience right now! Quick, go find him!", next: "viktor-return" }
+      ]},
+      "viktor-return": { choices: [
+        { q: "I'm back.", a: "And?", next: "confession" }
+      ]},
+      "confession": { choices: [
+        { q: "Tiny Viktor gave up Tiny \"Big\" Tony. Pretty easily, actually.", a: "YES! I can't tell you how relieved I am. Thanks to you, my wife's killer has been brought to justice. I still may need to pay Tiny Bill a visit, give him a piece of my mind....", next: "reward" }
+      ]},
+      "reward": { choices: [
+        { q: "What will you do now?", a: "Probably see a tiny therapist. Oh! I almost forgot! Your reward! I've placed it uptown, in the leftmost district, underneath that massive bed you big people sleep in. Thanks again, you're a true hero!", next: null }
+      ]}
     }
   },
-
   "tiny-viktor": {
-    name: "Tiny Viktor",
-    opening: "Shove off, lady.",
-    start: "accusation",
+    name: "Tiny Viktor", opening: "Shove off, lady.", start: "accusation",
     nodes: {
-      accusation: {
-        choices: [
-          {
-            q: "I know you killed Tiny Susan. Tell me why you did it.",
-            a: "I didn't do shit.",
-            next: "proof"
-          }
-        ]
-      },
-      proof: {
-        choices: [
-          {
-            q: "I have undeniable proof",
-            a: "Oh, I'm sure.",
-            next: "squeeze-options"
-          }
-        ]
-      },
-      "squeeze-options": {
-        choices: [
-          {
-            q: "I really do! You'd better lawyer up buddy!",
-            a: "Go to Tiny Hell.",
-            next: "squeeze"
-          },
-          {
-            q: "*squeeze Tiny Viktor*",
-            a: "Okay, okay! He made me do it!!",
-            next: "who-made-him"
-          }
-        ]
-      },
-      squeeze: {
-        choices: [
-          {
-            q: "*squeeze Tiny Viktor*",
-            a: "Okay, okay! He made me do it!!",
-            next: "who-made-him"
-          }
-        ]
-      },
-      "who-made-him": {
-        choices: [
-          {
-            q: "Who made you do what?",
-            a: "Tiny Tony! He made me kill her!",
-            next: "arrest"
-          }
-        ]
-      },
-      arrest: {
-        choices: [
-          {
-            q: "You and Tiny Tony are under arrest. The police are on their way.",
-            a: "*sits in defeated silence*",
-            next: null
-          }
-        ]
-      }
+      accusation: { choices: [
+        { q: "I know you killed Tiny Susan. Tell me why you did it.", a: "I didn't do shit.", next: "proof" }
+      ]},
+      proof: { choices: [
+        { q: "I have undeniable proof", a: "Oh, I'm sure.", next: "squeeze-options" }
+      ]},
+      "squeeze-options": { choices: [
+        { q: "I really do! You'd better lawyer up buddy!", a: "Go to Tiny Hell.", next: "squeeze" },
+        { q: "*squeeze Tiny Viktor*", a: "Okay, okay! He made me do it!!", next: "who-made-him" }
+      ]},
+      squeeze: { choices: [
+        { q: "*squeeze Tiny Viktor*", a: "Okay, okay! He made me do it!!", next: "who-made-him" }
+      ]},
+      "who-made-him": { choices: [
+        { q: "Who made you do what?", a: "Tiny Tony! He made me kill her!", next: "arrest" }
+      ]},
+      arrest: { choices: [
+        { q: "You and Tiny Tony are under arrest. The police are on their way.", a: "*sits in defeated silence*", next: null }
+      ]}
     }
   },
-
   "librarian": {
-    name: "Librarian",
-    opening: "Hm?",
-    start: "start",
+    name: "Librarian", opening: "Hm?", start: "start",
     nodes: {
-      start: {
-        choices: [
-          {
-            q: "Hello, did anyone suspicious come through here recently?",
-            a: "*shrugs*",
-            next: "followup"
-          },
-          {
-            q: "Hi, have you seen anything odd lately?",
-            a: "*shrugs*",
-            next: "followup"
-          }
-        ]
-      },
-      followup: {
-        choices: [
-          {
-            q: "Okay, I'm just gonna look around.",
-            a: "K.",
-            next: null
-          },
-          {
-            q: "Have you worked here long?",
-            a: "Nope.",
-            next: "talkative"
-          }
-        ]
-      },
-      talkative: {
-        choices: [
-          {
-            q: "You're not very talkative are you?",
-            a: "*shrugs*",
-            next: "goodbye"
-          }
-        ]
-      },
-      goodbye: {
-        choices: [
-          {
-            q: "Okay, I'm just gonna look around.",
-            a: "K.",
-            next: null
-          }
-        ]
-      }
+      start: { choices: [
+        { q: "Hello, did anyone suspicious come through here recently?", a: "*shrugs*", next: "followup" },
+        { q: "Hi, have you seen anything odd lately?", a: "*shrugs*", next: "followup" }
+      ]},
+      followup: { choices: [
+        { q: "Okay, I'm just gonna look around.", a: "K.", next: null },
+        { q: "Have you worked here long?", a: "Nope.", next: "talkative" }
+      ]},
+      talkative: { choices: [
+        { q: "You're not very talkative are you?", a: "*shrugs*", next: "goodbye" }
+      ]},
+      goodbye: { choices: [
+        { q: "Okay, I'm just gonna look around.", a: "K.", next: null }
+      ]}
     }
   },
-
   "mortician": {
-    name: "Mortician",
-    opening: "Hello there.",
-    start: "start",
+    name: "Mortician", opening: "Hello there.", start: "start",
     nodes: {
-      start: {
-        choices: [
-          {
-            q: "Hi. Can you help me locate a deceased person?",
-            a: "Yes, who are you looking for?",
-            next: "identity"
-          },
-          {
-            q: "Hello. Do you have a lost and found?",
-            a: "We do. Check cabinet three.",
-            next: null
-          }
-        ]
-      },
-      identity: {
-        choices: [
-          {
-            q: "Tiny Susan?",
-            a: "Body is in cabinet five, but I'd be careful if you have a weak stomach.",
-            next: "belongings"
-          },
-          {
-            q: "Elvis Presley?",
-            a: "Death is no joking matter, ma'am.",
-            next: "apology"
-          }
-        ]
-      },
-      apology: {
-        choices: [
-          {
-            q: "Sorry, that was in poor taste. I'm looking for the body of Tiny Susan.",
-            a: "Body is in cabinet five, but I'd be careful if you have a weak stomach.",
-            next: "belongings"
-          }
-        ]
-      },
-      belongings: {
-        choices: [
-          {
-            q: "Thanks. Any chance her belongings are around here?",
-            a: "They might be in cabinet three, with the lost and found.",
-            next: "thanks"
-          }
-        ]
-      },
-      thanks: {
-        choices: [
-          {
-            q: "Thanks!",
-            a: "Glad I could help.",
-            next: null
-          }
-        ]
-      }
+      start: { choices: [
+        { q: "Hi. Can you help me locate a deceased person?", a: "Yes, who are you looking for?", next: "identity" },
+        { q: "Hello. Do you have a lost and found?", a: "We do. Check cabinet three.", next: null }
+      ]},
+      identity: { choices: [
+        { q: "Tiny Susan?", a: "Body is in cabinet five, but I'd be careful if you have a weak stomach.", next: "belongings" },
+        { q: "Elvis Presley?", a: "Death is no joking matter, ma'am.", next: "apology" }
+      ]},
+      apology: { choices: [
+        { q: "Sorry, that was in poor taste. I'm looking for the body of Tiny Susan.", a: "Body is in cabinet five, but I'd be careful if you have a weak stomach.", next: "belongings" }
+      ]},
+      belongings: { choices: [
+        { q: "Thanks. Any chance her belongings are around here?", a: "They might be in cabinet three, with the lost and found.", next: "thanks" }
+      ]},
+      thanks: { choices: [
+        { q: "Thanks!", a: "Glad I could help.", next: null }
+      ]}
     }
   }
 };
 
-const params = new URLSearchParams(window.location.search);
-const characterId = params.get("character");
-const character = characters[characterId];
- const portraitElement = document.getElementById("portrait");
-
 const nameElement = document.getElementById("character-name");
+const portraitElement = document.getElementById("portrait");
 const messageElement = document.getElementById("message");
 const choicesElement = document.getElementById("choices");
 const endingElement = document.getElementById("ending");
 
 function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
   })[character]);
 }
-
 function formatText(value) {
   return escapeHTML(value).replace(/\*([^*]+)\*/g, "<em>$1</em>");
 }
-
-function showChoices(nodeId) {
-  choicesElement.innerHTML = "";
-  endingElement.textContent = "";
-
-  const node = character.nodes[nodeId];
-
-  node.choices.forEach(choice => {
-    const button = document.createElement("button");
-    button.innerHTML = formatText(choice.q);
-
-    button.addEventListener("click", () => {
-      messageElement.className = "question";
-messageElement.innerHTML = "<strong>" +
-  formatText(choice.q) +
-  "</strong>";
-
-const response = document.createElement("div");
-response.className = "answer";
-response.style.marginTop = "10px";
-response.style.padding = "14px";
-response.style.borderRadius = "8px";
-response.style.background = "#1d2b25";
-response.innerHTML = formatText(choice.a);
-
-messageElement.appendChild(response);
-
-      choicesElement.innerHTML = "";
-
-      if (choice.next) {
-        showChoices(choice.next);
-      } else {
-        if (node.ending) {
-          endingElement.textContent = node.ending;
-        } else {
-          endingElement.textContent = "End of conversation.";
-        }
-        addRestartButton();
-      }
-    });
-
-    choicesElement.appendChild(button);
-  });
-}
-
 function addRestartButton() {
   const button = document.createElement("button");
   button.id = "restart";
@@ -738,17 +264,59 @@ function addRestartButton() {
   button.addEventListener("click", startConversation);
   choicesElement.appendChild(button);
 }
-
+function showChoices(nodeId) {
+  choicesElement.innerHTML = "";
+  endingElement.textContent = "";
+  const node = character.nodes[nodeId];
+  if (!node) {
+    endingElement.textContent = "End of conversation.";
+    addRestartButton();
+    return;
+  }
+  node.choices.forEach(choice => {
+    const button = document.createElement("button");
+    button.innerHTML = formatText(choice.q);
+    button.addEventListener("click", () => {
+      messageElement.innerHTML = "";
+      const question = document.createElement("div");
+      question.className = "question";
+      question.innerHTML = "<strong>" + formatText(choice.q) + "</strong>";
+      const answer = document.createElement("div");
+      answer.className = "answer";
+      answer.innerHTML = formatText(choice.a);
+      messageElement.appendChild(question);
+      messageElement.appendChild(answer);
+      choicesElement.innerHTML = "";
+      if (choice.next) {
+        showChoices(choice.next);
+      } else {
+        endingElement.textContent = node.ending || "End of conversation.";
+        addRestartButton();
+      }
+    });
+    choicesElement.appendChild(button);
+  });
+}
 function startConversation() {
-  messageElement.innerHTML = formatText(character.opening);
+  messageElement.textContent = character.opening;
   endingElement.textContent = "";
   showChoices(character.start);
 }
+
+/* Read the query parameter reliably, regardless of capitalization or extra spaces. */
+const params = new URLSearchParams(window.location.search);
+const characterId = (params.get("character") || "").trim().toLowerCase();
+const character = characters[characterId];
 
 if (character) {
   nameElement.textContent = character.name;
   portraitElement.innerHTML = portraits[characterId] || "";
   startConversation();
+} else {
+  nameElement.textContent = "Unknown Visitor";
+  portraitElement.innerHTML = "";
+  messageElement.textContent = "This character's identity could not be found.";
+  choicesElement.innerHTML = "";
 }
 </script>
 </body>
