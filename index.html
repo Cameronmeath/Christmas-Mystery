@@ -6,89 +6,178 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A Christmas Mystery</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 24px;
-    min-height: 100vh;
-    background: #18231f;
-    color: #f4eee2;
-    font-family: Georgia, serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  #panel {
-    width: 100%;
-    max-width: 520px;
-    padding: 28px;
-    background: #293a32;
-    border: 1px solid #65796a;
-    border-radius: 12px;
-    box-shadow: 0 12px 35px #0006;
-  }
-  h1 {
-    margin: 0 0 8px;
-    color: #e7c98c;
-    font-size: 27px;
-  }
-  #character-name {
-    margin: 0 0 22px;
-    color: #c6d0c5;
-    font-size: 17px;
-  }
-  #message {
-    padding: 18px;
-    margin-bottom: 20px;
-    background: #1d2b25;
-    border-radius: 8px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-  }
-  #choices {
-    display: grid;
-    gap: 10px;
-  }
-  button {
-    width: 100%;
-    padding: 13px 15px;
-    border: 1px solid #9caa91;
-    border-radius: 7px;
-    background: #e9dfc9;
-    color: #25342c;
-    font-family: Georgia, serif;
-    font-size: 16px;
-    text-align: left;
-    cursor: pointer;
-  }
-  button:hover {
-    background: #f6edda;
-  }
-  #ending {
-    margin-top: 18px;
-    color: #e7c98c;
-    font-style: italic;
-  }
-  #restart {
-    margin-top: 18px;
-    background: transparent;
-    color: #e7c98c;
-    border-color: #65796a;
-    text-align: center;
-  }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px;
+  min-height: 100vh;
+  background: #151e19;
+  color: #f4eee2;
+  font-family: Georgia, serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#panel {
+  width: 100%;
+  max-width: 520px;
+  padding: 28px;
+  background: #293a32;
+  border: 1px solid #a58a54;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px #0008;
+}
+
+h1 {
+  margin: 0 0 18px;
+  color: #e7c98c;
+  font-size: 27px;
+  text-align: center;
+}
+
+#character-name {
+  margin: 0;
+  color: #e7c98c;
+  font-size: 19px;
+}
+
+.character-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.portrait {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border: 2px solid #c4a66b;
+  border-radius: 50%;
+  background: #e7d6b2;
+  overflow: hidden;
+}
+
+.portrait svg {
+  width: 100%;
+  height: 100%;
+}
+
+#message {
+  padding: 18px;
+  margin-bottom: 20px;
+  background: #1d2b25;
+  border: 1px solid #52685a;
+  border-radius: 10px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+#message.question {
+  background: #51452e;
+  border-color: #c4a66b;
+  color: #ffe6a8;
+}
+
+#message.answer {
+  background: #1d2b25;
+  border-color: #52685a;
+  color: #f4eee2;
+}
+
+#choices {
+  display: grid;
+  gap: 10px;
+}
+
+button {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #9caa91;
+  border-radius: 7px;
+  background: #e9dfc9;
+  color: #25342c;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f6edda;
+}
+
+#ending {
+  margin-top: 18px;
+  color: #e7c98c;
+  font-style: italic;
+}
+
+#restart {
+  margin-top: 18px;
+  background: transparent;
+  color: #e7c98c;
+  border-color: #65796a;
+  text-align: center;
+}
+
 </style>
 </head>
 <body>
 
 <div id="panel">
   <h1>A Christmas Mystery</h1>
+<div class="character-header">
+  <div class="portrait" id="portrait"></div>
   <div id="character-name">Unknown Visitor</div>
+</div>
   <div id="message">This character's identity could not be found.</div>
   <div id="choices"></div>
   <div id="ending"></div>
 </div>
 
 <script>
+ 
+const portraits = {
+  "tiny-jim": `
+    <svg viewBox="0 0 100 100">
+      <path fill="#18231f" d="M18 100 Q18 72 38 68 L38 58 Q25 48 29 28 Q32 8 51 9 Q73 8 75 30 Q79 49 62 59 L63 69 Q86 74 87 100Z"/>
+      <path fill="#e7d6b2" d="M39 52 Q50 65 64 52 L63 68 Q51 78 39 67Z"/>
+      <path fill="#18231f" d="M27 35 Q25 10 50 8 Q77 7 76 35 L68 25 Q51 31 34 23Z"/>
+    </svg>`,
+  "tiny-bill": `
+    <svg viewBox="0 0 100 100">
+      <path fill="#18231f" d="M10 100 Q9 72 31 68 L32 58 Q20 44 25 27 Q30 8 52 10 Q76 11 76 34 Q77 53 65 61 L68 70 Q92 77 93 100Z"/>
+      <path fill="#e7d6b2" d="M35 53 Q49 67 65 54 L66 69 Q49 79 34 67Z"/>
+      <path fill="#18231f" d="M25 34 Q20 12 47 9 Q72 5 78 30 Q65 22 51 24 Q37 27 25 34Z"/>
+      <path stroke="#e7d6b2" stroke-width="3" d="M18 65 L12 59"/>
+    </svg>`,
+  "librarian": `
+    <svg viewBox="0 0 100 100">
+      <path fill="#18231f" d="M13 100 Q14 73 34 69 L35 59 Q19 47 23 29 Q27 8 50 9 Q75 9 78 31 Q82 48 66 60 L67 70 Q88 77 89 100Z"/>
+      <path fill="#e7d6b2" d="M38 52 Q50 64 64 52 L64 69 Q51 78 37 68Z"/>
+      <path fill="#18231f" d="M19 52 Q13 15 45 8 Q76 3 82 38 L78 70 L68 78 L67 43 Q51 31 31 42 L29 78 L18 69Z"/>
+    </svg>`,
+  "mortician": `
+    <svg viewBox="0 0 100 100">
+      <path fill="#18231f" d="M18 100 Q19 73 39 69 L39 59 Q24 47 28 29 Q31 9 51 9 Q73 9 75 31 Q78 49 63 60 L64 70 Q84 75 85 100Z"/>
+      <path fill="#e7d6b2" d="M40 52 Q51 64 64 52 L64 69 Q52 78 39 68Z"/>
+      <path fill="#18231f" d="M27 32 Q25 9 51 8 Q77 9 77 33 L69 25 L34 25Z"/>
+      <path stroke="#e7d6b2" stroke-width="3" fill="none" d="M44 38 L48 38 M56 38 L60 38 M48 57 L56 57"/>
+      <path fill="#e7d6b2" d="M47 72 L53 72 L50 83Z"/>
+    </svg>`,
+  "tiny-viktor": `
+    <svg viewBox="0 0 100 100">
+      <path fill="#18231f" d="M21 100 Q22 75 39 69 L39 58 Q27 46 29 28 Q32 8 51 8 Q71 8 73 29 Q76 49 62 60 L63 69 Q80 75 81 100Z"/>
+      <path fill="#e7d6b2" d="M40 51 Q51 62 62 51 L62 68 Q51 77 40 67Z"/>
+      <path fill="#18231f" d="M28 32 Q27 9 50 8 Q74 7 75 32 L67 24 Q49 29 33 24Z"/>
+      <path fill="#18231f" d="M39 48 L50 55 L62 47 L58 61 L50 65 L42 60Z"/>
+    </svg>`
+};
+
 const characters = {
   "tiny-bill": {
     name: "Tiny Bill",
@@ -577,6 +666,7 @@ const characters = {
 const params = new URLSearchParams(window.location.search);
 const characterId = params.get("character");
 const character = characters[characterId];
+ const portraitElement = document.getElementById("portrait");
 
 const nameElement = document.getElementById("character-name");
 const messageElement = document.getElementById("message");
@@ -608,10 +698,20 @@ function showChoices(nodeId) {
     button.innerHTML = formatText(choice.q);
 
     button.addEventListener("click", () => {
-      messageElement.innerHTML = "<strong>" +
-        formatText(choice.q) +
-        "</strong><br><br>" +
-        formatText(choice.a);
+      messageElement.className = "question";
+messageElement.innerHTML = "<strong>" +
+  formatText(choice.q) +
+  "</strong>";
+
+const response = document.createElement("div");
+response.className = "answer";
+response.style.marginTop = "10px";
+response.style.padding = "14px";
+response.style.borderRadius = "8px";
+response.style.background = "#1d2b25";
+response.innerHTML = formatText(choice.a);
+
+messageElement.appendChild(response);
 
       choicesElement.innerHTML = "";
 
@@ -647,7 +747,9 @@ function startConversation() {
 
 if (character) {
   nameElement.textContent = character.name;
+  portraitElement.innerHTML = portraits[characterId] || "";
   startConversation();
+}
 }
 </script>
 </body>
